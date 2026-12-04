@@ -1,0 +1,36 @@
+# DomiSabor
+
+Aplicación web local para gestionar pedidos a domicilio de un restaurante. Está construida con Laravel, Blade y PostgreSQL. La interfaz y el negocio usan español, dólares estadounidenses y la zona horaria `America/Guayaquil`.
+
+El esqueleto inicial usa Laravel 13. El alcance se implementa fase por fase según la especificación del proyecto.
+
+## Requisitos
+
+- PHP 8.3 o superior, con extensiones requeridas por Laravel y `pdo_pgsql`.
+- Composer 2.
+- PostgreSQL local (base de datos `domisabor`).
+- Git.
+
+## Instalación local
+
+1. Clona el repositorio y entra en la carpeta del proyecto.
+2. Instala dependencias: `composer install`.
+3. Copia `.env.example` a `.env` y completa `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME` y `DB_PASSWORD` para tu instalación local de PostgreSQL.
+4. Crea en PostgreSQL la base indicada por `DB_DATABASE` (por defecto, `domisabor`).
+5. Genera la clave de la aplicación: `php artisan key:generate`.
+6. Ejecuta las migraciones: `php artisan migrate`.
+7. Inicia el servidor: `php artisan serve` y abre <http://127.0.0.1:8000>.
+
+Si la migración devuelve un error de autenticación, revisa las credenciales de PostgreSQL en `.env` y confirma que el servicio esté iniciado. No copies credenciales locales a `.env.example`.
+
+La tarifa de envío se configura con `RESTAURANT_DELIVERY_FEE` (por defecto `1.50`) y la moneda con `RESTAURANT_CURRENCY` (por defecto `USD`). No se versiona `.env`; usa `.env.example` como plantilla.
+
+## Estructura de la aplicación
+
+- `app/Enums`, `app/Models`, `app/Http/Controllers`, `app/Http/Requests`, `app/Policies`, `app/Services`
+- `resources/views` (vistas organizadas por rol)
+- `database/migrations`, `database/seeders`, `tests/Feature`
+- `config/restaurante.php`
+- `docs/DECISIONES.md` y `docs/ARQUITECTURA.md`
+
+La estructura se completa por fases; consulta la especificación del proyecto para el alcance de cada una.
