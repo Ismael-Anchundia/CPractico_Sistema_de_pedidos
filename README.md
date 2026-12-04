@@ -15,15 +15,28 @@ El esqueleto inicial usa Laravel 13. El alcance se implementa fase por fase seg�
 
 1. Clona el repositorio y entra en la carpeta del proyecto.
 2. Instala dependencias: `composer install`.
-3. Copia `.env.example` a `.env` y completa `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME` y `DB_PASSWORD` para tu instalación local de PostgreSQL.
-4. Crea en PostgreSQL la base indicada por `DB_DATABASE` (por defecto, `domisabor`).
-5. Genera la clave de la aplicación: `php artisan key:generate`.
-6. Ejecuta las migraciones: `php artisan migrate`.
-7. Inicia el servidor: `php artisan serve` y abre <http://127.0.0.1:8000>.
+3. Instala las dependencias de interfaz: `npm install`.
+4. Copia `.env.example` a `.env` y completa `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME` y `DB_PASSWORD` para tu instalación local de PostgreSQL.
+5. Crea en PostgreSQL la base indicada por `DB_DATABASE` (por defecto, `domisabor`).
+6. Genera la clave de la aplicación: `php artisan key:generate`.
+7. Ejecuta `php artisan migrate --seed` para crear las tablas y las cuentas locales de demostración.
+8. Compila los recursos: `npm run build`.
+9. Inicia el servidor: `php artisan serve` y abre <http://127.0.0.1:8000>.
 
 Si la migración devuelve un error de autenticación, revisa las credenciales de PostgreSQL en `.env` y confirma que el servicio esté iniciado. No copies credenciales locales a `.env.example`.
 
 La tarifa de envío se configura con `RESTAURANT_DELIVERY_FEE` (por defecto `1.50`) y la moneda con `RESTAURANT_CURRENCY` (por defecto `USD`). No se versiona `.env`; usa `.env.example` como plantilla.
+
+## Cuentas locales de demostración
+
+Todas las cuentas usan la contraseña `DomiSabor2026!` y se crean con `php artisan db:seed`.
+
+| Rol | Correo |
+| --- | --- |
+| Administrador | `admin@domisabor.local` |
+| Operador | `operador@domisabor.local` |
+| Repartidor | `repartidor@domisabor.local` |
+| Cliente | `cliente@domisabor.local` |
 
 ## Estructura de la aplicación
 
