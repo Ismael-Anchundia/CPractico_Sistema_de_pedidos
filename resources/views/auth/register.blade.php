@@ -1,4 +1,5 @@
 <x-guest-layout>
+    <div class="mb-7"><p class="ds-eyebrow">Únete a DomiSabor</p><h1 class="mt-2 text-3xl font-extrabold text-stone-950">Crea tu cuenta</h1><p class="mt-2 text-sm text-stone-600">Guarda tus datos para disfrutar más fácil.</p></div>
     <form method="POST" action="{{ route('register') }}">
         @csrf
 

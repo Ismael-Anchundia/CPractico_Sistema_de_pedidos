@@ -32,3 +32,33 @@
 - `php artisan test --compact`: 43 pruebas aprobadas, 108 aserciones.
 - Pint terminó correctamente con `vendor/bin/pint --dirty --format agent`.
 - No se hicieron commits; el control de commits queda a cargo del usuario.
+
+## Fase 2 — Menú (categorías y productos)
+
+- Se añadieron las tablas `categories` y `products`, con categoría ordenable/activable, precio decimal, imagen opcional, estado activo y campo de stock nullable (sin lógica de inventario en esta fase).
+- `Category` y `Product` incluyen sus relaciones y casts. Las factories y seeders producen cuatro categorías y quince productos de demostración; el seeder de usuarios existente se conserva.
+- Se implementó el CRUD administrativo de categorías y productos con Form Requests y Policies, restringido al rol administrador. Los productos se desactivan desde su edición y no tienen ruta de borrado. Una categoría con productos no se puede borrar.
+- `/menu` presenta productos agrupados por categoría, con búsqueda paginada, y excluye productos inactivos y los pertenecientes a categorías inactivas. Los precios se muestran con dos decimales. La carga de imágenes acepta JPEG, PNG y WebP de hasta 2 MB.
+- El README documenta la publicación del disco `public` con `php artisan storage:link` para servir imágenes.
+
+## Verificación de fase 2
+
+- `php artisan migrate --seed` aplicó ambas migraciones y sembró las categorías y productos en la base local.
+- `npm run build` compiló correctamente los recursos.
+- `php artisan test --compact`: 50 pruebas aprobadas, 137 aserciones.
+- `vendor/bin/pint --dirty --format agent` y `git diff --check` terminaron correctamente. `php artisan storage:link` creó el enlace para servir imágenes.
+- No se hicieron commits; el control de commits queda a cargo del usuario.
+
+## Fase 2.5 — Portada y diseño base
+
+- Se reemplazó por completo la portada de Laravel por una página de DomiSabor con hero, CTA al menú, categorías disponibles, productos destacados y pie de página. La portada consulta únicamente productos y categorías activos.
+- Se creó un layout público compartido con marca tipográfica DomiSabor, navegación responsive, enlaces de menú/acceso/registro o cuenta y pie de página. El menú usa el mismo layout.
+- Se definió una base visual cálida en CSS/Tailwind (crema, naranja y tonos tierra), botones, tarjetas y placeholders de imagen; no se instalaron dependencias.
+- Login, registro, paneles por rol y navegación autenticada ahora usan la identidad visual y textos de DomiSabor.
+- Se añadieron pruebas de contenido de portada y navegación visitante/autenticado.
+
+## Verificación de fase 2.5
+
+- `php artisan test --compact`: 52 pruebas aprobadas, 152 aserciones. Se actualizó la prueba heredada de portada para preparar la base de datos y se conservó el rol visible en la navegación.
+- `vendor/bin/pint --dirty --format agent`, `npm run build` y `git diff --check` terminaron correctamente.
+- No se hicieron commits; el control de commits queda a cargo del usuario.

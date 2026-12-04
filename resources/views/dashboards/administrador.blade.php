@@ -5,8 +5,15 @@
 
     <div class="py-12">
         <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
-            <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
-                <div class="p-6 text-gray-900">Bienvenido, {{ auth()->user()->name }}.</div>
+            <div class="ds-panel-card overflow-hidden">
+                <div class="space-y-4 p-6 text-stone-800">
+                    <p class="text-lg font-semibold">¡Hola, {{ auth()->user()->name }}!</p><p class="text-stone-600">Administra el menú de DomiSabor desde este panel.</p>
+                    <div class="flex flex-wrap gap-3">
+                        <a href="{{ route('admin.categories.index') }}" class="ds-button ds-button-primary">Administrar categorías</a>
+                        <a href="{{ route('admin.products.index') }}" class="ds-button ds-button-primary">Administrar productos</a>
+                        <a href="{{ route('menu.index') }}" class="ds-button ds-button-outline">Ver menú público</a>
+                    </div>
+                </div>
             </div>
         </div>
     </div>

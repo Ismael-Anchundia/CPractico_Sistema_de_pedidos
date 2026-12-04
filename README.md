@@ -21,7 +21,10 @@ El esqueleto inicial usa Laravel 13. El alcance se implementa fase por fase seg�
 6. Genera la clave de la aplicación: `php artisan key:generate`.
 7. Ejecuta `php artisan migrate --seed` para crear las tablas y las cuentas locales de demostración.
 8. Compila los recursos: `npm run build`.
-9. Inicia el servidor: `php artisan serve` y abre <http://127.0.0.1:8000>.
+9. Publica el enlace para las imágenes de productos: `php artisan storage:link`.
+10. Inicia el servidor: `php artisan serve` y abre <http://127.0.0.1:8000>.
+
+El menú público está disponible en `/menu`. El administrador puede mantener categorías y productos desde su panel. Al reemplazar una imagen de producto, la imagen anterior se elimina del disco público.
 
 Si la migración devuelve un error de autenticación, revisa las credenciales de PostgreSQL en `.env` y confirma que el servicio esté iniciado. No copies credenciales locales a `.env.example`.
 
