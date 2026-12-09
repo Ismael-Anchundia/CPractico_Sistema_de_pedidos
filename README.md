@@ -2,37 +2,31 @@
 
 Aplicación web local para gestionar pedidos a domicilio de un restaurante. Está construida con Laravel, Blade y PostgreSQL. La interfaz y el negocio usan español, dólares estadounidenses y la zona horaria `America/Guayaquil`.
 
-El esqueleto inicial usa Laravel 13. El alcance se implementa fase por fase según la especificación del proyecto.
-
 ## Requisitos
 
 - PHP 8.3 o superior, con extensiones requeridas por Laravel y `pdo_pgsql`.
 - Composer 2.
-- PostgreSQL local (base de datos `domisabor`).
-- Git.
+- Node.js y npm.
+- PostgreSQL local.
 
 ## Instalación local
 
 1. Clona el repositorio y entra en la carpeta del proyecto.
-2. Instala dependencias: `composer install`.
-3. Instala las dependencias de interfaz: `npm install`.
-4. Copia `.env.example` a `.env` y completa `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME` y `DB_PASSWORD` para tu instalación local de PostgreSQL.
-5. Crea en PostgreSQL la base indicada por `DB_DATABASE` (por defecto, `domisabor`).
-6. Genera la clave de la aplicación: `php artisan key:generate`.
-7. Ejecuta `php artisan migrate --seed` para crear las tablas y las cuentas locales de demostración.
+2. Instala dependencias PHP: `composer install`.
+3. Instala dependencias de interfaz: `npm install`.
+4. Copia `.env.example` a `.env` y completa `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME` y `DB_PASSWORD` para tu PostgreSQL local.
+5. Crea la base indicada por `DB_DATABASE` (por defecto, `domisabor`).
+6. Genera la clave: `php artisan key:generate`.
+7. Ejecuta `php artisan migrate --seed` para crear las tablas y datos de demostración.
 8. Compila los recursos: `npm run build`.
-9. Publica el enlace para las imágenes de productos: `php artisan storage:link`.
-10. Inicia el servidor: `php artisan serve` y abre <http://127.0.0.1:8000>.
+9. Publica el enlace para imágenes de productos: `php artisan storage:link`.
+10. Inicia el servidor con `php artisan serve` y abre <http://127.0.0.1:8000>.
 
-El menú público está disponible en `/menu`. El administrador puede mantener categorías y productos desde su panel. Al reemplazar una imagen de producto, la imagen anterior se elimina del disco público.
-
-Si la migración devuelve un error de autenticación, revisa las credenciales de PostgreSQL en `.env` y confirma que el servicio esté iniciado. No copies credenciales locales a `.env.example`.
-
-La tarifa de envío se configura con `RESTAURANT_DELIVERY_FEE` (por defecto `1.50`) y la moneda con `RESTAURANT_CURRENCY` (por defecto `USD`). No se versiona `.env`; usa `.env.example` como plantilla.
+Si la migración devuelve un error de conexión o autenticación, revisa PostgreSQL y las credenciales de `.env`. No copies credenciales locales a `.env.example`. La tarifa de envío se configura con `RESTAURANT_DELIVERY_FEE` (por defecto `1.50`) y la moneda con `RESTAURANT_CURRENCY` (por defecto `USD`).
 
 ## Cuentas locales de demostración
 
-Todas las cuentas usan la contraseña `DomiSabor2026!` y se crean con `php artisan db:seed`.
+Todas las cuentas usan la contraseña `DomiSabor2026!`. Son únicamente para desarrollo local.
 
 | Rol | Correo |
 | --- | --- |
@@ -42,24 +36,30 @@ Todas las cuentas usan la contraseña `DomiSabor2026!` y se crean con `php artis
 | Repartidora | `repartidora@domisabor.local` |
 | Cliente | `cliente@domisabor.local` |
 
-## Flujo de cliente disponible
+`php artisan db:seed` puede ejecutarse de nuevo: conserva las cuentas y los ocho pedidos de ejemplo por sus claves estables.
 
-1. Abre `/menu` e inicia sesión con la cuenta de cliente.
-2. Agrega productos al carrito y ajusta las cantidades (máximo 20 por producto).
-3. En «Mis direcciones», guarda el lugar de entrega.
-4. Confirma el pedido con efectivo o transferencia al recibir.
-5. Consulta el estado inicial y el resumen desde «Mis pedidos».
+## Recorrido de demostración
 
-El operador puede confirmar pedidos y asignar los que estén listos a un repartidor. Cada repartidor ve únicamente sus entregas activas y puede marcarlas «En camino» y «Entregado».
+- **Cliente:** visita `/menu`, inicia sesión, agrega productos al carrito, registra una dirección y confirma un pedido con efectivo o transferencia al recibir. Después consulta el detalle y el historial desde «Mis pedidos».
+- **Operador:** abre `/operador`, revisa la cola y avanza pedidos por preparación. Puede asignar un pedido listo a uno de los repartidores.
+- **Reparto:** abre `/repartidor`; cada cuenta ve sus propias entregas activas y puede marcarlas «En camino» y «Entregado».
+- **Administración:** abre `/administrador` para ver conteos por estado y ventas del día, y mantener categorías y productos.
 
-Si un producto tiene stock numérico, se descuenta al confirmar el pedido; `NULL` significa inventario ilimitado. Los pedidos rechazados o cancelados devuelven las unidades descontadas una sola vez.
+El seeder incluye un pedido en cada estado: pendiente, confirmado, en preparación, listo, en camino, entregado, rechazado y cancelado. En los paneles de operación y reparto se pueden revisar los escenarios asignados. La portada pública está en `/` y el menú en `/menu`.
 
-## Estructura de la aplicación
+Si un producto tiene stock numérico, se descuenta al confirmar el pedido. `NULL` significa inventario ilimitado. Los pedidos rechazados o cancelados devuelven las unidades descontadas una sola vez. Los errores comunes tienen páginas en español y enlaces para volver al menú o al inicio.
 
-- `app/Enums`, `app/Models`, `app/Http/Controllers`, `app/Http/Requests`, `app/Policies`, `app/Services`
-- `resources/views` (vistas organizadas por rol)
-- `database/migrations`, `database/seeders`, `tests/Feature`
-- `config/restaurante.php`
-- `docs/DECISIONES.md` y `docs/ARQUITECTURA.md`
+## Pruebas
 
-La estructura se completa por fases; consulta la especificación del proyecto para el alcance de cada una.
+Ejecuta la suite con `php artisan test --compact`.
+
+## Estructura
+
+- `app/Enums`, `app/Models`, `app/Http/Controllers`, `app/Http/Requests`, `app/Policies` y `app/Services`
+- `resources/views`: portada, componentes compartidos y pantallas organizadas por rol
+- `database/migrations` y `database/seeders`
+- `tests/Feature` y `tests/Unit`
+- `docs/ARQUITECTURA.md`: recorrido MVC y relaciones de datos
+- `docs/DECISIONES.md`: decisiones y reporte de cambios por fase
+
+El proyecto documenta un flujo local de pedidos. No integra procesador de pagos ni configuración de despliegue de producción.

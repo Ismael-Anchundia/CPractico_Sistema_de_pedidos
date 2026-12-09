@@ -1,0 +1,1 @@
+<x-error-page code="403" title="No tienes permiso para entrar aquí" message="Tu cuenta no tiene acceso a esta sección. Si necesitas realizar esta acción, consulta con el administrador del restaurante." />

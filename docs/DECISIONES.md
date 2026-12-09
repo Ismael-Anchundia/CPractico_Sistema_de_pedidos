@@ -120,3 +120,18 @@
 - `vendor/bin/pint --dirty --format agent`, `npm run build`, `git diff --check` y la inspección de rutas administrativas terminaron correctamente.
 - Una consulta posterior a `php artisan migrate:status --pending` agotó el tiempo de conexión con `127.0.0.1:5432`; la migración ya había confirmado `DONE`, pero habrá que verificar que PostgreSQL esté iniciado antes del siguiente comando local que consulte la base.
 - No se hicieron commits; el control de commits queda a cargo del usuario.
+
+## Fase 7 — Demostración, errores y documentación
+
+- `DatabaseSeeder` ahora genera ocho pedidos repetibles con claves estables, uno por cada estado definido, con artículos, historial y repartidores asignados para los escenarios de entrega. El seeder no altera existencias de productos.
+- Se añadieron páginas de error en español para 403, 404, 419, 429, 500 y 503 usando el layout compartido de DomiSabor.
+- Se amplió el README con requisitos, instalación, cuentas locales, recorrido por cliente/operador/reparto/administración y pruebas. `docs/ARQUITECTURA.md` documenta MVC, relaciones, estados y el flujo para exponer el proyecto.
+- No se añadieron dependencias ni migraciones. No se hicieron commits; el control de commits queda a cargo del usuario.
+
+## Verificación de fase 7
+
+- `php artisan db:seed --no-interaction` terminó correctamente contra PostgreSQL local.
+- `php artisan test --compact`: 118 pruebas aprobadas y 498 aserciones, incluidas pruebas de los pedidos de demostración y páginas de error.
+- `vendor/bin/pint --dirty --format agent`, `npm run build` y `git diff --check` terminaron correctamente.
+- No se ejecutó `migrate:fresh`; la verificación de instalación desde cero queda documentada para realizarse sobre una base local vacía sin arriesgar datos existentes.
+- `php artisan migrate:status` volvió a agotar el tiempo de conexión a `127.0.0.1:5432` después de que `db:seed` terminara correctamente; PostgreSQL local parece detenerse o quedar inaccesible de forma intermitente.
