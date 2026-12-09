@@ -6,7 +6,7 @@
     <div class="py-12">
         <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
             <div class="ds-panel-card overflow-hidden">
-                <div class="p-6 text-stone-800"><p class="text-lg font-semibold">¡Hola, {{ auth()->user()->name }}!</p><p class="mt-2 text-stone-600">Este será tu espacio para organizar la cocina y preparar los pedidos.</p></div>
+                <div class="space-y-4 p-6 text-stone-800"><p class="text-lg font-semibold">¡Hola, {{ auth()->user()->name }}!</p><p class="text-stone-600">Organiza la cocina y actualiza el avance de cada pedido.</p><a href="{{ route('staff.orders.index') }}" class="ds-button ds-button-primary">Abrir cola de pedidos</a></div>
             </div>
         </div>
     </div>

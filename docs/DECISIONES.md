@@ -63,6 +63,20 @@
 - `vendor/bin/pint --dirty --format agent`, `npm run build` y `git diff --check` terminaron correctamente.
 - No se hicieron commits; el control de commits queda a cargo del usuario.
 
+## Fase 4 — Operación de cocina y estados
+
+- Se implementó `OrderStatusService` con la tabla de transiciones de la especificación. Cada cambio recarga y bloquea el pedido dentro de una transacción, valida rol/propiedad/estado y crea el historial con actor, fecha y motivo en la misma operación.
+- Operadores y administradores gestionan una cola paginada con filtros por estado y fecha, ordenada desde el pedido más antiguo. El detalle muestra datos del cliente, productos, importe, trazabilidad y acciones disponibles.
+- El rechazo y la cancelación operativa requieren motivo. El paso a `en_camino` exige repartidor asignado. Se respetaron los finales `entregado`, `rechazado` y `cancelado`.
+- El cliente puede cancelar su propio pedido únicamente mientras está pendiente; el detalle muestra el historial actualizado al volver a cargar. Las rutas y vistas de reparto/asignación siguen reservadas para fase 5.
+- Se ampliaron las Policies de pedidos y se añadieron pruebas de matriz de roles, transiciones aceptadas y rechazadas, motivo obligatorio, requisito de repartidor, aislamiento del cliente, filtros y orden de cola.
+
+## Verificación de fase 4
+
+- `php artisan test --compact tests/Feature/OrderStatusTest.php tests/Unit/Policies/OrderPolicyTest.php`: 22 pruebas aprobadas y 113 aserciones.
+- `php artisan test --compact`: 94 pruebas aprobadas y 382 aserciones. `vendor/bin/pint --dirty --format agent`, `npm run build` y `git diff --check` terminaron correctamente.
+- No se hicieron commits; el control de commits queda a cargo del usuario.
+
 ## Fase 3 — Carrito, direcciones y pedidos
 
 - Se implementó el carrito de sesión con agregado, cambio de cantidad, retiro y vaciado. Se guarda ID/cantidad, nunca precios; cada línea permite de 1 a 20 unidades.

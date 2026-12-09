@@ -8,6 +8,7 @@ use App\Http\Controllers\Customer\OrderController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\MenuController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\Staff\OrderController as StaffOrderController;
 use App\Models\User;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
@@ -40,11 +41,18 @@ Route::middleware(['auth', 'role:cliente'])->prefix('cliente')->name('customer.'
     Route::post('/pedidos', [OrderController::class, 'store'])->name('orders.store');
     Route::get('/pedidos', [OrderController::class, 'index'])->name('orders.index');
     Route::get('/pedidos/{order}', [OrderController::class, 'show'])->whereNumber('order')->name('orders.show');
+    Route::post('/pedidos/{order}/cancelar', [OrderController::class, 'cancel'])->whereNumber('order')->name('orders.cancel');
 });
 
 Route::middleware(['auth', 'role:operador,administrador'])->get('/operador', function () {
     return view('dashboards.operador');
 })->name('staff.dashboard');
+
+Route::middleware(['auth', 'role:operador,administrador'])->prefix('operador')->name('staff.')->group(function (): void {
+    Route::get('/pedidos', [StaffOrderController::class, 'index'])->name('orders.index');
+    Route::get('/pedidos/{order}', [StaffOrderController::class, 'show'])->whereNumber('order')->name('orders.show');
+    Route::patch('/pedidos/{order}/estado', [StaffOrderController::class, 'updateStatus'])->whereNumber('order')->name('orders.update-status');
+});
 
 Route::middleware(['auth', 'role:repartidor'])->get('/repartidor', function () {
     return view('dashboards.repartidor');

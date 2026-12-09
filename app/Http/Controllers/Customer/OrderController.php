@@ -2,12 +2,16 @@
 
 namespace App\Http\Controllers\Customer;
 
+use App\Enums\OrderStatus;
 use App\Enums\PaymentMethod;
+use App\Exceptions\OrderTransitionNotAllowed;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\CancelOrderRequest;
 use App\Http\Requests\StoreOrderRequest;
 use App\Models\Order;
 use App\Services\CartService;
 use App\Services\Money;
+use App\Services\OrderStatusService;
 use App\Services\PlaceOrderService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -76,5 +80,16 @@ class OrderController extends Controller
         Gate::authorize('view', $order);
 
         return view('customer.orders.show', compact('order'));
+    }
+
+    public function cancel(CancelOrderRequest $request, Order $order, OrderStatusService $orderStatusService): RedirectResponse
+    {
+        try {
+            $orderStatusService->transition($order, $request->user(), OrderStatus::Cancelado);
+        } catch (OrderTransitionNotAllowed $exception) {
+            return back()->withErrors(['status' => $exception->getMessage()]);
+        }
+
+        return to_route('customer.orders.show', $order)->with('status', 'El pedido fue cancelado.');
     }
 }

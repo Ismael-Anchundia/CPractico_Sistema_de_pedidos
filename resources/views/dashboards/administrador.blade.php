@@ -11,6 +11,7 @@
                     <div class="flex flex-wrap gap-3">
                         <a href="{{ route('admin.categories.index') }}" class="ds-button ds-button-primary">Administrar categorías</a>
                         <a href="{{ route('admin.products.index') }}" class="ds-button ds-button-primary">Administrar productos</a>
+                        <a href="{{ route('staff.orders.index') }}" class="ds-button ds-button-primary">Gestionar pedidos</a>
                         <a href="{{ route('menu.index') }}" class="ds-button ds-button-outline">Ver menú público</a>
                     </div>
                 </div>
