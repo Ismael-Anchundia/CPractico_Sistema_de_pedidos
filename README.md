@@ -39,6 +39,7 @@ Todas las cuentas usan la contraseña `DomiSabor2026!` y se crean con `php artis
 | Administrador | `admin@domisabor.local` |
 | Operador | `operador@domisabor.local` |
 | Repartidor | `repartidor@domisabor.local` |
+| Repartidora | `repartidora@domisabor.local` |
 | Cliente | `cliente@domisabor.local` |
 
 ## Flujo de cliente disponible
@@ -48,6 +49,8 @@ Todas las cuentas usan la contraseña `DomiSabor2026!` y se crean con `php artis
 3. En «Mis direcciones», guarda el lugar de entrega.
 4. Confirma el pedido con efectivo o transferencia al recibir.
 5. Consulta el estado inicial y el resumen desde «Mis pedidos».
+
+El operador puede confirmar pedidos y asignar los que estén listos a un repartidor. Cada repartidor ve únicamente sus entregas activas y puede marcarlas «En camino» y «Entregado».
 
 El stock de productos se mantiene sin cambios durante este flujo; su control se implementará en una fase posterior.
 

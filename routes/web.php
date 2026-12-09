@@ -5,6 +5,7 @@ use App\Http\Controllers\Admin\ProductController;
 use App\Http\Controllers\Customer\AddressController;
 use App\Http\Controllers\Customer\CartController;
 use App\Http\Controllers\Customer\OrderController;
+use App\Http\Controllers\Driver\OrderController as DriverOrderController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\MenuController;
 use App\Http\Controllers\ProfileController;
@@ -51,12 +52,18 @@ Route::middleware(['auth', 'role:operador,administrador'])->get('/operador', fun
 Route::middleware(['auth', 'role:operador,administrador'])->prefix('operador')->name('staff.')->group(function (): void {
     Route::get('/pedidos', [StaffOrderController::class, 'index'])->name('orders.index');
     Route::get('/pedidos/{order}', [StaffOrderController::class, 'show'])->whereNumber('order')->name('orders.show');
+    Route::patch('/pedidos/{order}/repartidor', [StaffOrderController::class, 'assignDriver'])->whereNumber('order')->name('orders.assign-driver');
     Route::patch('/pedidos/{order}/estado', [StaffOrderController::class, 'updateStatus'])->whereNumber('order')->name('orders.update-status');
 });
 
-Route::middleware(['auth', 'role:repartidor'])->get('/repartidor', function () {
-    return view('dashboards.repartidor');
-})->name('driver.dashboard');
+Route::middleware(['auth', 'role:repartidor'])->prefix('repartidor')->name('driver.')->group(function (): void {
+    Route::get('/', function () {
+        return view('dashboards.repartidor');
+    })->name('dashboard');
+    Route::get('/pedidos', [DriverOrderController::class, 'index'])->name('orders.index');
+    Route::get('/pedidos/{order}', [DriverOrderController::class, 'show'])->whereNumber('order')->name('orders.show');
+    Route::patch('/pedidos/{order}/estado', [DriverOrderController::class, 'updateStatus'])->whereNumber('order')->name('orders.update-status');
+});
 
 Route::middleware(['auth', 'role:administrador'])->get('/administrador', function () {
     return view('dashboards.administrador');

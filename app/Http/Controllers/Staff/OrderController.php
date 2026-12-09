@@ -3,11 +3,14 @@
 namespace App\Http\Controllers\Staff;
 
 use App\Enums\OrderStatus;
+use App\Enums\UserRole;
 use App\Exceptions\OrderTransitionNotAllowed;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\AssignOrderDriverRequest;
 use App\Http\Requests\OrderQueueRequest;
 use App\Http\Requests\UpdateOrderStatusRequest;
 use App\Models\Order;
+use App\Models\User;
 use App\Services\OrderStatusService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -39,7 +42,20 @@ class OrderController extends Controller
         return view('staff.orders.show', [
             'order' => $order,
             'transitions' => $orderStatusService->availableTransitions($request->user(), $order),
+            'drivers' => User::query()->where('role', UserRole::Repartidor->value)->orderBy('name')->get(['id', 'name']),
         ]);
+    }
+
+    public function assignDriver(AssignOrderDriverRequest $request, Order $order, OrderStatusService $orderStatusService): RedirectResponse
+    {
+        try {
+            $driver = User::query()->findOrFail((int) $request->validated('driver_id'));
+            $orderStatusService->assignDriver($order, $request->user(), $driver);
+        } catch (OrderTransitionNotAllowed $exception) {
+            return back()->withErrors(['driver_id' => $exception->getMessage()])->withInput();
+        }
+
+        return to_route('staff.orders.show', $order)->with('status', 'El repartidor fue asignado al pedido.');
     }
 
     public function updateStatus(UpdateOrderStatusRequest $request, Order $order, OrderStatusService $orderStatusService): RedirectResponse

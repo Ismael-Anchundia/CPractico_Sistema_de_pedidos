@@ -30,7 +30,19 @@ class OrderPolicy
 
     public function update(User $user, Order $order): bool
     {
-        return in_array($user->role, [UserRole::Operador, UserRole::Administrador], true);
+        return in_array($user->role, [UserRole::Operador, UserRole::Administrador], true)
+            || ($user->role === UserRole::Repartidor && $order->driver_id !== null && $order->driver_id === $user->id);
+    }
+
+    public function viewAssigned(User $user): bool
+    {
+        return $user->role === UserRole::Repartidor;
+    }
+
+    public function assignDriver(User $user, Order $order): bool
+    {
+        return in_array($user->role, [UserRole::Operador, UserRole::Administrador], true)
+            && $order->status === OrderStatus::Listo;
     }
 
     public function cancel(User $user, Order $order): bool

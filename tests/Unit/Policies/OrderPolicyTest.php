@@ -31,7 +31,8 @@ class OrderPolicyTest extends TestCase
     ): void {
         $user = new User;
         $user->role = $role;
-        $order = new Order;
+        $order = new Order(['driver_id' => 20]);
+        $user->id = 17;
         $policy = new OrderPolicy;
 
         $this->assertSame($canViewAny, $policy->viewAny($user));
@@ -58,7 +59,7 @@ class OrderPolicyTest extends TestCase
 
     public function test_staff_can_view_any_order_and_driver_can_view_only_assigned_order(): void
     {
-        $order = new Order(['user_id' => 30, 'driver_id' => 17]);
+        $order = new Order(['user_id' => 30, 'driver_id' => 17, 'status' => OrderStatus::Listo]);
         $operator = new User;
         $operator->role = UserRole::Operador;
         $driver = new User;
@@ -72,5 +73,10 @@ class OrderPolicyTest extends TestCase
         $this->assertTrue($policy->view($operator, $order));
         $this->assertTrue($policy->view($driver, $order));
         $this->assertFalse($policy->view($otherDriver, $order));
+        $this->assertTrue($policy->update($driver, $order));
+        $this->assertFalse($policy->update($otherDriver, $order));
+        $this->assertTrue($policy->assignDriver($operator, $order));
+        $order->status = OrderStatus::EnCamino;
+        $this->assertFalse($policy->assignDriver($operator, $order));
     }
 }

@@ -15,6 +15,7 @@ class DatabaseSeeder extends Seeder
             [UserRole::Administrador, 'Administradora DomiSabor', 'admin@domisabor.local'],
             [UserRole::Operador, 'Operador DomiSabor', 'operador@domisabor.local'],
             [UserRole::Repartidor, 'Repartidor DomiSabor', 'repartidor@domisabor.local'],
+            [UserRole::Repartidor, 'Repartidora DomiSabor', 'repartidora@domisabor.local'],
             [UserRole::Cliente, 'Cliente DomiSabor', 'cliente@domisabor.local'],
         ];
 

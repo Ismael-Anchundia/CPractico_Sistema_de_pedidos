@@ -13,6 +13,12 @@
                 <a class="ds-nav-link" href="{{ route('customer.addresses.index') }}">Direcciones</a>
                 <a class="ds-nav-link" href="{{ route('customer.orders.index') }}">Mis pedidos</a>
             @endif
+            @if (in_array(Auth::user()->role->value, ['operador', 'administrador'], true))
+                <a class="ds-nav-link" href="{{ route('staff.orders.index') }}">Cola de pedidos</a>
+            @endif
+            @if (Auth::user()->role->value === 'repartidor')
+                <a class="ds-nav-link" href="{{ route('driver.orders.index') }}">Mis entregas</a>
+            @endif
             @if (Auth::user()->role->value === 'administrador')
                 <a class="ds-nav-link" href="{{ route('admin.categories.index') }}">Categorías</a>
                 <a class="ds-nav-link" href="{{ route('admin.products.index') }}">Productos</a>
@@ -29,6 +35,12 @@
             <a class="ds-nav-link" href="{{ route('home') }}">Inicio</a><a class="ds-nav-link" href="{{ route('menu.index') }}">Menú</a>
             @if (Auth::user()->role->value === 'cliente')
                 <a class="ds-nav-link" href="{{ route('customer.cart.index') }}">Carrito</a><a class="ds-nav-link" href="{{ route('customer.addresses.index') }}">Direcciones</a><a class="ds-nav-link" href="{{ route('customer.orders.index') }}">Mis pedidos</a>
+            @endif
+            @if (in_array(Auth::user()->role->value, ['operador', 'administrador'], true))
+                <a class="ds-nav-link" href="{{ route('staff.orders.index') }}">Cola de pedidos</a>
+            @endif
+            @if (Auth::user()->role->value === 'repartidor')
+                <a class="ds-nav-link" href="{{ route('driver.orders.index') }}">Mis entregas</a>
             @endif
             @if (Auth::user()->role->value === 'administrador')
                 <a class="ds-nav-link" href="{{ route('admin.categories.index') }}">Categorías</a><a class="ds-nav-link" href="{{ route('admin.products.index') }}">Productos</a>

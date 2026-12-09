@@ -56,6 +56,23 @@ class OrderStatusService
         });
     }
 
+    public function assignDriver(Order $order, User $actor, User $driver): Order
+    {
+        return DB::transaction(function () use ($order, $actor, $driver): Order {
+            $lockedOrder = Order::query()->lockForUpdate()->findOrFail($order->id);
+
+            if (! in_array($actor->role, [UserRole::Operador, UserRole::Administrador], true)
+                || $lockedOrder->status !== OrderStatus::Listo
+                || $driver->role !== UserRole::Repartidor) {
+                throw new OrderTransitionNotAllowed('Solo se puede asignar un repartidor válido a un pedido listo.');
+            }
+
+            $lockedOrder->update(['driver_id' => $driver->id]);
+
+            return $lockedOrder->refresh();
+        });
+    }
+
     private function isAllowed(OrderStatus $from, OrderStatus $to, User $actor, Order $order): bool
     {
         if ($actor->role === UserRole::Cliente) {
