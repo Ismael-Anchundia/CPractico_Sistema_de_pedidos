@@ -2,6 +2,9 @@
 
 use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\ProductController;
+use App\Http\Controllers\Customer\AddressController;
+use App\Http\Controllers\Customer\CartController;
+use App\Http\Controllers\Customer\OrderController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\MenuController;
 use App\Http\Controllers\ProfileController;
@@ -23,6 +26,21 @@ Route::get('/dashboard', function () {
 Route::middleware(['auth', 'role:cliente'])->get('/cliente', function () {
     return view('dashboards.cliente');
 })->name('customer.dashboard');
+
+Route::middleware(['auth', 'role:cliente'])->prefix('cliente')->name('customer.')->group(function (): void {
+    Route::get('/carrito', [CartController::class, 'index'])->name('cart.index');
+    Route::post('/carrito/items', [CartController::class, 'store'])->name('cart.items.store');
+    Route::patch('/carrito/items/{productId}', [CartController::class, 'update'])->whereNumber('productId')->name('cart.items.update');
+    Route::delete('/carrito/items/{productId}', [CartController::class, 'destroy'])->whereNumber('productId')->name('cart.items.destroy');
+    Route::delete('/carrito', [CartController::class, 'clear'])->name('cart.clear');
+
+    Route::resource('direcciones', AddressController::class)->except('show')->names('addresses')->parameters(['direcciones' => 'address']);
+
+    Route::get('/confirmar-pedido', [OrderController::class, 'checkout'])->name('orders.checkout');
+    Route::post('/pedidos', [OrderController::class, 'store'])->name('orders.store');
+    Route::get('/pedidos', [OrderController::class, 'index'])->name('orders.index');
+    Route::get('/pedidos/{order}', [OrderController::class, 'show'])->whereNumber('order')->name('orders.show');
+});
 
 Route::middleware(['auth', 'role:operador,administrador'])->get('/operador', function () {
     return view('dashboards.operador');

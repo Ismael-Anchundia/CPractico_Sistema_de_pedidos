@@ -30,7 +30,15 @@
                                         @if ($product->description)
                                             <p class="text-sm text-gray-600">{{ $product->description }}</p>
                                         @endif
-                                        <div class="mt-auto flex items-center justify-between gap-3 pt-2"><p class="text-lg font-extrabold text-stone-950">${{ $product->price }}</p><a class="ds-button ds-button-small" href="{{ route('menu.index', ['buscar' => $product->name]) }}">Ver producto</a></div>
+                                        <div class="mt-auto flex items-center justify-between gap-3 pt-2"><p class="text-lg font-extrabold text-stone-950">${{ $product->price }}</p>
+                                            @auth
+                                                @if (auth()->user()->role->value === 'cliente')
+                                                    <form method="POST" action="{{ route('customer.cart.items.store') }}" class="flex items-center gap-2">@csrf<input type="hidden" name="product_id" value="{{ $product->id }}"><input type="hidden" name="quantity" value="1"><button class="ds-button ds-button-small" type="submit">Agregar</button></form>
+                                                @endif
+                                            @else
+                                                <a class="ds-button ds-button-small" href="{{ route('login') }}">Inicia sesión para pedir</a>
+                                            @endauth
+                                        </div>
                                     </div>
                                 </article>
                             @endforeach

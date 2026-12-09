@@ -1,0 +1,23 @@
+<x-app-layout>
+    <x-slot name="header"><div><p class="ds-eyebrow">Un último paso</p><h1 class="mt-2 text-2xl font-extrabold text-stone-950">Confirma tu pedido</h1></div></x-slot>
+    <main class="py-8"><div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+        @include('admin.partials.flash')
+        <form method="POST" action="{{ route('customer.orders.store') }}" class="grid gap-6 lg:grid-cols-[1fr_21rem]">@csrf
+            <input type="hidden" name="idempotency_key" value="{{ old('idempotency_key', $idempotencyKey) }}">
+            <div class="space-y-6">
+                <section class="ds-panel-card p-5"><div class="mb-4 flex items-center justify-between gap-3"><div><p class="ds-eyebrow">Entrega</p><h2 class="mt-1 text-lg font-bold text-stone-950">¿A dónde lo llevamos?</h2></div><a class="ds-text-link" href="{{ route('customer.addresses.create') }}">Agregar dirección</a></div>
+                    @if ($addresses->isEmpty())<p class="text-sm text-stone-600">Necesitas guardar una dirección antes de confirmar el pedido. <a class="ds-text-link" href="{{ route('customer.addresses.create') }}">Agregar dirección</a></p>@else
+                        <div class="space-y-3">@foreach ($addresses as $address)<label class="flex cursor-pointer items-start gap-3 rounded-xl border border-orange-100 p-4 hover:bg-orange-50"><input type="radio" name="address_id" value="{{ $address->id }}" @checked(old('address_id', $address->is_default ? $address->id : null) == $address->id) class="mt-1 text-orange-700 focus:ring-orange-400"><span><span class="block font-bold text-stone-900">{{ $address->label }} @if ($address->is_default)<span class="text-xs font-semibold text-orange-800">· Predeterminada</span>@endif</span><span class="mt-1 block text-sm text-stone-700">{{ $address->street }}</span><span class="block text-sm text-stone-600">{{ $address->reference }} · {{ $address->phone }}</span></span></label>@endforeach</div>
+                    @endif
+                    @error('address_id')<p class="mt-2 text-sm text-red-700">{{ $message }}</p>@enderror
+                </section>
+                <section class="ds-panel-card p-5"><p class="ds-eyebrow">Pago al recibir</p><h2 class="mt-1 text-lg font-bold text-stone-950">Elige cómo pagar</h2><div class="mt-4 grid gap-3 sm:grid-cols-2">@foreach ($paymentMethods as $paymentMethod)<label class="flex cursor-pointer items-center gap-3 rounded-xl border border-orange-100 p-4"><input type="radio" name="payment_method" value="{{ $paymentMethod->value }}" @checked(old('payment_method', 'efectivo') === $paymentMethod->value) class="text-orange-700 focus:ring-orange-400"><span class="font-semibold text-stone-800">{{ $paymentMethod->label() }}</span></label>@endforeach</div>@error('payment_method')<p class="mt-2 text-sm text-red-700">{{ $message }}</p>@enderror</section>
+                <section class="ds-panel-card p-5"><label for="notes" class="block font-bold text-stone-900">Nota para el restaurante (opcional)</label><textarea id="notes" name="notes" rows="3" maxlength="1000" placeholder="Indicaciones para preparar tu pedido" class="ds-field mt-3 w-full">{{ old('notes') }}</textarea>@error('notes')<p class="mt-1 text-sm text-red-700">{{ $message }}</p>@enderror</section>
+            </div>
+            <aside class="ds-panel-card h-fit p-5"><h2 class="text-lg font-bold text-stone-950">Resumen del pedido</h2><div class="mt-4 space-y-3">@foreach ($lines as $line)<div class="flex justify-between gap-3 text-sm"><span class="text-stone-700">{{ $line['quantity'] }} × {{ $line['product']->name }}</span><span class="font-semibold text-stone-900">${{ $line['line_total'] }}</span></div>@endforeach</div><div class="mt-5 space-y-3 border-t border-orange-100 pt-4 text-sm"><div class="flex justify-between"><span>Subtotal</span><span>${{ $subtotal }}</span></div><div class="flex justify-between"><span>Envío</span><span>${{ $deliveryFee }}</span></div><div class="flex justify-between text-base font-extrabold text-stone-950"><span>Total</span><span>${{ $total }}</span></div></div>@error('cart')<p class="mt-3 text-sm text-red-700">{{ $message }}</p>@enderror
+                @if ($addresses->isNotEmpty())<button class="ds-button ds-button-primary mt-5 w-full">Confirmar pedido</button>@else<a class="ds-button ds-button-primary mt-5 w-full" href="{{ route('customer.addresses.create') }}">Guardar dirección</a>@endif
+                <p class="mt-3 text-xs leading-5 text-stone-500">El total se calcula con los precios vigentes del menú al confirmar.</p>
+            </aside>
+        </form>
+    </div></main>
+</x-app-layout>

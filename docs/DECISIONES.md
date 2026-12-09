@@ -62,3 +62,18 @@
 - `php artisan test --compact`: 52 pruebas aprobadas, 152 aserciones. Se actualizó la prueba heredada de portada para preparar la base de datos y se conservó el rol visible en la navegación.
 - `vendor/bin/pint --dirty --format agent`, `npm run build` y `git diff --check` terminaron correctamente.
 - No se hicieron commits; el control de commits queda a cargo del usuario.
+
+## Fase 3 — Carrito, direcciones y pedidos
+
+- Se implementó el carrito de sesión con agregado, cambio de cantidad, retiro y vaciado. Se guarda ID/cantidad, nunca precios; cada línea permite de 1 a 20 unidades.
+- El libro de direcciones del cliente incluye alta, edición, eliminación, dirección predeterminada y aislamiento por propietario. La dirección predeterminada se mantiene al eliminar la actual.
+- Se añadieron `Order`, `OrderItem` y `OrderStatusHistory`, sus relaciones, enums y migraciones con snapshots de entrega, precio y nombre, claves foráneas, índices, código público e idempotency key.
+- `PlaceOrderService` relee menú y dirección desde la base, calcula los importes con centavos enteros, crea pedido/líneas/historial inicial en una transacción y vacía el carrito tras crear el pedido. No confía en subtotal, envío o total enviados por el navegador; el stock no se descuenta en esta fase.
+- El cliente puede confirmar con efectivo o transferencia al recibir y consultar el historial y detalle de sus pedidos. El detalle restringe la consulta al propietario; pedidos existentes impiden eliminar la cuenta para preservar la auditoría.
+
+## Verificación de fase 3
+
+- `php artisan migrate` aplicó las cuatro migraciones en PostgreSQL local.
+- `php artisan test --compact`: 77 pruebas aprobadas, 278 aserciones.
+- `vendor/bin/pint --dirty --format agent`, `npm run build` y `git diff --check` terminaron correctamente.
+- No se hicieron commits; el control de commits queda a cargo del usuario.

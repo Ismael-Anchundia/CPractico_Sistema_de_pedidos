@@ -18,6 +18,9 @@
                 <div class="flex flex-wrap items-center justify-end gap-2 sm:gap-5">
                     <a class="ds-nav-link" href="{{ route('menu.index') }}">Menú</a>
                     @auth
+                        @if (auth()->user()->role->value === 'cliente')
+                            <a class="ds-nav-link" href="{{ route('customer.cart.index') }}">Carrito</a>
+                        @endif
                         <a class="ds-nav-link" href="{{ route('profile.edit') }}">Mi cuenta</a>
                     @else
                         <a class="ds-nav-link hidden sm:inline-flex" href="{{ route('login') }}">Iniciar sesión</a>

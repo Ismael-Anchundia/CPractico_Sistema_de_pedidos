@@ -41,6 +41,16 @@ Todas las cuentas usan la contraseña `DomiSabor2026!` y se crean con `php artis
 | Repartidor | `repartidor@domisabor.local` |
 | Cliente | `cliente@domisabor.local` |
 
+## Flujo de cliente disponible
+
+1. Abre `/menu` e inicia sesión con la cuenta de cliente.
+2. Agrega productos al carrito y ajusta las cantidades (máximo 20 por producto).
+3. En «Mis direcciones», guarda el lugar de entrega.
+4. Confirma el pedido con efectivo o transferencia al recibir.
+5. Consulta el estado inicial y el resumen desde «Mis pedidos».
+
+El stock de productos se mantiene sin cambios durante este flujo; su control se implementará en una fase posterior.
+
 ## Estructura de la aplicación
 
 - `app/Enums`, `app/Models`, `app/Http/Controllers`, `app/Http/Requests`, `app/Policies`, `app/Services`

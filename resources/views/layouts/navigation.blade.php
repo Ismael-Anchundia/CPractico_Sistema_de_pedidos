@@ -8,6 +8,11 @@
             <span class="rounded-full bg-orange-100 px-3 py-1 text-xs font-bold text-orange-900">{{ Auth::user()->role->label() }}</span>
             <a class="ds-nav-link" href="{{ route('home') }}">Inicio</a>
             <a class="ds-nav-link" href="{{ route('menu.index') }}">Menú</a>
+            @if (Auth::user()->role->value === 'cliente')
+                <a class="ds-nav-link" href="{{ route('customer.cart.index') }}">Carrito</a>
+                <a class="ds-nav-link" href="{{ route('customer.addresses.index') }}">Direcciones</a>
+                <a class="ds-nav-link" href="{{ route('customer.orders.index') }}">Mis pedidos</a>
+            @endif
             @if (Auth::user()->role->value === 'administrador')
                 <a class="ds-nav-link" href="{{ route('admin.categories.index') }}">Categorías</a>
                 <a class="ds-nav-link" href="{{ route('admin.products.index') }}">Productos</a>
@@ -22,6 +27,9 @@
         <div class="mx-auto flex max-w-7xl flex-col items-start gap-3">
             <span class="rounded-full bg-orange-100 px-3 py-1 text-xs font-bold text-orange-900">{{ Auth::user()->role->label() }}</span>
             <a class="ds-nav-link" href="{{ route('home') }}">Inicio</a><a class="ds-nav-link" href="{{ route('menu.index') }}">Menú</a>
+            @if (Auth::user()->role->value === 'cliente')
+                <a class="ds-nav-link" href="{{ route('customer.cart.index') }}">Carrito</a><a class="ds-nav-link" href="{{ route('customer.addresses.index') }}">Direcciones</a><a class="ds-nav-link" href="{{ route('customer.orders.index') }}">Mis pedidos</a>
+            @endif
             @if (Auth::user()->role->value === 'administrador')
                 <a class="ds-nav-link" href="{{ route('admin.categories.index') }}">Categorías</a><a class="ds-nav-link" href="{{ route('admin.products.index') }}">Productos</a>
             @endif
