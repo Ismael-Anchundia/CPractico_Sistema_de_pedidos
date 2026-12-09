@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\CategoryController;
+use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\ProductController;
 use App\Http\Controllers\Customer\AddressController;
 use App\Http\Controllers\Customer\CartController;
@@ -65,9 +66,9 @@ Route::middleware(['auth', 'role:repartidor'])->prefix('repartidor')->name('driv
     Route::patch('/pedidos/{order}/estado', [DriverOrderController::class, 'updateStatus'])->whereNumber('order')->name('orders.update-status');
 });
 
-Route::middleware(['auth', 'role:administrador'])->get('/administrador', function () {
-    return view('dashboards.administrador');
-})->name('admin.dashboard');
+Route::middleware(['auth', 'role:administrador'])
+    ->get('/administrador', AdminDashboardController::class)
+    ->name('admin.dashboard');
 
 Route::middleware(['auth', 'role:administrador'])->prefix('administrador')->name('admin.')->group(function (): void {
     Route::resource('categorias', CategoryController::class)->except('show')->names('categories')->parameters(['categorias' => 'category']);

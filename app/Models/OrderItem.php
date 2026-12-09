@@ -12,11 +12,17 @@ class OrderItem extends Model
     /** @use HasFactory<OrderItemFactory> */
     use HasFactory;
 
-    protected $fillable = ['order_id', 'product_id', 'product_name', 'unit_price', 'quantity', 'line_total'];
+    protected $fillable = ['order_id', 'product_id', 'product_name', 'unit_price', 'quantity', 'line_total', 'stock_deducted', 'stock_restored'];
 
     protected function casts(): array
     {
-        return ['unit_price' => 'decimal:2', 'line_total' => 'decimal:2', 'quantity' => 'integer'];
+        return [
+            'unit_price' => 'decimal:2',
+            'line_total' => 'decimal:2',
+            'quantity' => 'integer',
+            'stock_deducted' => 'boolean',
+            'stock_restored' => 'boolean',
+        ];
     }
 
     public function order(): BelongsTo

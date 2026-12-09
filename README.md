@@ -52,7 +52,7 @@ Todas las cuentas usan la contraseña `DomiSabor2026!` y se crean con `php artis
 
 El operador puede confirmar pedidos y asignar los que estén listos a un repartidor. Cada repartidor ve únicamente sus entregas activas y puede marcarlas «En camino» y «Entregado».
 
-El stock de productos se mantiene sin cambios durante este flujo; su control se implementará en una fase posterior.
+Si un producto tiene stock numérico, se descuenta al confirmar el pedido; `NULL` significa inventario ilimitado. Los pedidos rechazados o cancelados devuelven las unidades descontadas una sola vez.
 
 ## Estructura de la aplicación
 

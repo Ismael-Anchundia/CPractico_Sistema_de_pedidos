@@ -105,3 +105,18 @@
 - `php artisan test --compact`: 103 pruebas aprobadas y 422 aserciones; `tests/Feature/DriverDeliveryTest.php` cubre la asignación, permisos, aislamiento, la seeder y el flujo de entrega.
 - `vendor/bin/pint --dirty --format agent`, `npm run build`, `git diff --check` y la inspección de rutas de operador/repartidor terminaron correctamente.
 - No se hicieron commits; el control de commits queda a cargo del usuario.
+
+## Fase 6 — Stock, integridad y panel administrativo
+
+- La confirmación bloquea los productos en orden determinista dentro de la transacción, valida existencias y descuenta el stock numérico junto con la creación del pedido. Si falta stock en una línea, toda la operación revierte y conserva el carrito; `NULL` continúa significando inventario ilimitado.
+- Se añadieron a cada línea indicadores de descuento y reposición. El stock se repone por rechazo o cancelación solo cuando esa línea lo descontó y aún no se había repuesto. Los valores predeterminados `false` evitan acreditar pedidos antiguos creados antes de esta fase.
+- La reposición bloquea las líneas y productos y se realiza en la misma transacción que el cambio de estado. El panel administrativo muestra conteos actuales por estado y suma como ventas del día solo pedidos entregados hoy.
+- La prueba de clientes compitiendo por la última unidad comprueba que solo el primer pedido se confirma; también se cubren rollback de varias líneas, idempotencia, stock ilimitado, cancelación/rechazo y permisos del panel.
+
+## Verificación de fase 6
+
+- `php artisan migrate --no-interaction` aplicó la migración aditiva `add_stock_accounting_to_order_items` en PostgreSQL local.
+- `php artisan test --compact`: 115 pruebas aprobadas y 480 aserciones. Las pruebas específicas están en `tests/Feature/StockManagementTest.php` y `tests/Feature/AdminDashboardTest.php`.
+- `vendor/bin/pint --dirty --format agent`, `npm run build`, `git diff --check` y la inspección de rutas administrativas terminaron correctamente.
+- Una consulta posterior a `php artisan migrate:status --pending` agotó el tiempo de conexión con `127.0.0.1:5432`; la migración ya había confirmado `DONE`, pero habrá que verificar que PostgreSQL esté iniciado antes del siguiente comando local que consulte la base.
+- No se hicieron commits; el control de commits queda a cargo del usuario.

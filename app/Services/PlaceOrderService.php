@@ -41,6 +41,8 @@ class PlaceOrderService
                 $products = Product::query()
                     ->with('category')
                     ->whereKey(array_keys($quantities))
+                    ->orderBy('id')
+                    ->lockForUpdate()
                     ->get()
                     ->keyBy('id');
 
@@ -62,6 +64,23 @@ class PlaceOrderService
                         throw ValidationException::withMessages(['cart' => 'Cada producto debe tener entre 1 y 20 unidades.']);
                     }
 
+                    $stockDeducted = $product->stock !== null;
+
+                    if ($stockDeducted && $product->stock < $quantity) {
+                        throw ValidationException::withMessages([
+                            'cart' => sprintf(
+                                'Stock insuficiente para «%s»: quedan %d y solicitaste %d.',
+                                $product->name,
+                                $product->stock,
+                                $quantity,
+                            ),
+                        ]);
+                    }
+
+                    if ($stockDeducted) {
+                        $product->decrement('stock', $quantity);
+                    }
+
                     $unitPriceCents = Money::toCents($product->price);
                     $lineTotalCents = $unitPriceCents * $quantity;
                     $subtotalCents += $lineTotalCents;
@@ -71,6 +90,8 @@ class PlaceOrderService
                         'unit_price' => Money::fromCents($unitPriceCents),
                         'quantity' => $quantity,
                         'line_total' => Money::fromCents($lineTotalCents),
+                        'stock_deducted' => $stockDeducted,
+                        'stock_restored' => false,
                     ];
                 }
 

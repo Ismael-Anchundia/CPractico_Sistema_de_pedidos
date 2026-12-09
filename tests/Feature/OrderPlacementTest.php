@@ -31,7 +31,7 @@ class OrderPlacementTest extends TestCase
         $product = Product::factory()->for(Category::factory())->create([
             'name' => 'Ceviche mixto',
             'price' => '8.25',
-            'stock' => 1,
+            'stock' => 2,
         ]);
 
         $this->actingAs($customer)
@@ -69,7 +69,9 @@ class OrderPlacementTest extends TestCase
         $this->assertSame(OrderStatus::Pendiente, $order->statusHistories->first()->to_status);
         $this->assertSame($customer->id, $order->statusHistories->first()->actor_id);
         $this->assertArrayNotHasKey($product->id, session('cart', []));
-        $this->assertSame(1, $product->fresh()->stock);
+        $this->assertSame(0, $product->fresh()->stock);
+        $this->assertTrue($order->items->first()->stock_deducted);
+        $this->assertFalse($order->items->first()->stock_restored);
     }
 
     public function test_repeated_confirmation_with_same_key_returns_the_existing_order(): void

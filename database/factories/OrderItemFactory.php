@@ -25,6 +25,8 @@ class OrderItemFactory extends Factory
             'unit_price' => '5.00',
             'quantity' => 2,
             'line_total' => '10.00',
+            'stock_deducted' => false,
+            'stock_restored' => false,
         ];
     }
 }

@@ -6,6 +6,7 @@ use App\Enums\OrderStatus;
 use App\Enums\UserRole;
 use App\Exceptions\OrderTransitionNotAllowed;
 use App\Models\Order;
+use App\Models\Product;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 
@@ -41,6 +42,10 @@ class OrderStatusService
                 && $this->requiresStaffNote($lockedOrder->status, $newStatus)
                 && $cleanNote === null) {
                 throw new OrderTransitionNotAllowed('Indica el motivo para rechazar o cancelar el pedido.');
+            }
+
+            if (in_array($newStatus, [OrderStatus::Rechazado, OrderStatus::Cancelado], true)) {
+                $this->restoreStock($lockedOrder);
             }
 
             $previousStatus = $lockedOrder->status;
@@ -102,5 +107,30 @@ class OrderStatusService
     {
         return $to === OrderStatus::Rechazado
             || ($to === OrderStatus::Cancelado && in_array($from, [OrderStatus::Confirmado, OrderStatus::EnPreparacion], true));
+    }
+
+    private function restoreStock(Order $order): void
+    {
+        $orderItems = $order->items()
+            ->where('stock_deducted', true)
+            ->where('stock_restored', false)
+            ->orderBy('id')
+            ->lockForUpdate()
+            ->get();
+
+        $productIds = $orderItems->pluck('product_id')->filter()->unique()->sort()->values();
+        $products = $productIds->isEmpty()
+            ? collect()
+            : Product::query()->whereKey($productIds)->orderBy('id')->lockForUpdate()->get()->keyBy('id');
+
+        foreach ($orderItems as $orderItem) {
+            $product = $products->get($orderItem->product_id);
+
+            if ($product !== null && $product->stock !== null) {
+                $product->increment('stock', $orderItem->quantity);
+            }
+
+            $orderItem->update(['stock_restored' => true]);
+        }
     }
 }
