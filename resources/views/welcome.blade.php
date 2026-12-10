@@ -40,8 +40,8 @@
                 <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
                     @foreach ($featuredProducts as $product)
                         <article class="ds-product-card">
-                            @if ($product->image_path)
-                                <img src="{{ \Illuminate\Support\Facades\Storage::url($product->image_path) }}" alt="{{ $product->name }}" class="h-52 w-full object-cover">
+                            @if ($imageUrl = $product->imageUrl())
+                                <img src="{{ $imageUrl }}" alt="{{ $product->name }}" class="h-52 w-full {{ str_ends_with($product->image_path, 'Botella_agua.png') ? 'bg-sky-50 object-contain p-5' : 'object-cover' }}">
                             @else
                                 <div class="ds-image-placeholder" role="img" aria-label="{{ $product->name }}: imagen próximamente"><span aria-hidden="true">🍽️</span><span>Preparado para ti</span></div>
                             @endif

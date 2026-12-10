@@ -10,6 +10,25 @@ class ProductSeeder extends Seeder
 {
     public function run(): void
     {
+        $menuImages = [
+            'Patacones con queso' => 'images/menu/Patacones_con_queso.jpg',
+            'Empanadas de verde' => 'images/menu/Empanadas_de_verde.jpg',
+            'Bolones pequeños' => 'images/menu/Bolones_de_verde.jpg',
+            'Encebollado' => 'images/menu/Encebollado.jpg',
+            'Arroz con camarón' => 'images/menu/Arroz_con_Camaron.jpg',
+            'Seco de pollo' => 'images/menu/Seco_de_pollo.jpg',
+            'Ceviche mixto' => 'images/menu/Ceviche_mixto.jpg',
+            'Churrasco ecuatoriano' => 'images/menu/Churrasco_ecuatoriano.jpg',
+            'Limonada' => 'images/menu/Limonada.jpg',
+            'Jugo de maracuyá' => 'images/menu/Jugo_maracuya.jpg',
+            'Cola personal' => 'images/menu/Cola_personal.jpg',
+            'Agua sin gas' => 'images/menu/Botella_agua.png',
+            'Tres leches' => 'images/menu/tres_leches.jpg',
+            'Flan de caramelo' => 'images/menu/flan_caramelo.jpg',
+            'Cheesecake de mora' => 'images/menu/cheesecake_mora.jpg',
+            'Helado artesanal' => 'images/menu/helado_artesanal.jpg',
+        ];
+
         $catalog = [
             'entradas' => [
                 ['Patacones con queso', 'Patacones dorados con queso fresco.', '3.50'],
@@ -40,10 +59,16 @@ class ProductSeeder extends Seeder
         foreach ($catalog as $slug => $products) {
             $category = Category::where('slug', $slug)->firstOrFail();
             foreach ($products as [$name, $description, $price]) {
-                Product::updateOrCreate(
+                $product = Product::updateOrCreate(
                     ['category_id' => $category->id, 'name' => $name],
-                    ['description' => $description, 'price' => $price, 'is_active' => true, 'stock' => null],
+                    ['description' => $description, 'price' => $price, 'is_active' => true],
                 );
+
+                $imagePath = $menuImages[$name] ?? null;
+
+                if ($product->image_path === null && $imagePath !== null && is_file(public_path($imagePath))) {
+                    $product->update(['image_path' => $imagePath]);
+                }
             }
         }
     }

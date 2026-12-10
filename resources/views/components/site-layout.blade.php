@@ -15,13 +15,34 @@
                     <span class="grid size-10 place-items-center rounded-2xl bg-orange-600 text-white" aria-hidden="true">D</span>
                     <span>Domi<span class="text-orange-700">Sabor</span></span>
                 </a>
-                <div class="flex flex-wrap items-center justify-end gap-2 sm:gap-5">
+                <div class="flex flex-wrap items-center justify-end gap-x-4 gap-y-2">
                     <a class="ds-nav-link" href="{{ route('menu.index') }}">Menú</a>
                     @auth
-                        @if (auth()->user()->role->value === 'cliente')
+                        @php($role = auth()->user()->role)
+                        <span class="hidden rounded-full bg-orange-100 px-3 py-1 text-xs font-bold text-orange-900 md:inline-flex">{{ $role->label() }}</span>
+
+                        @if ($role->value === 'cliente')
                             <a class="ds-nav-link" href="{{ route('customer.cart.index') }}">Carrito</a>
+                            <a class="ds-nav-link" href="{{ route('customer.addresses.index') }}">Direcciones</a>
+                            <a class="ds-nav-link" href="{{ route('customer.orders.index') }}">Mis pedidos</a>
                         @endif
+
+                        @if (in_array($role->value, ['operador', 'administrador'], true))
+                            <a class="ds-nav-link" href="{{ route('staff.orders.index') }}">Cola de pedidos</a>
+                        @endif
+
+                        @if ($role->value === 'repartidor')
+                            <a class="ds-nav-link" href="{{ route('driver.orders.index') }}">Mis entregas</a>
+                        @endif
+
+                        @if ($role->value === 'administrador')
+                            <a class="ds-nav-link" href="{{ route('admin.categories.index') }}">Categorías</a>
+                            <a class="ds-nav-link" href="{{ route('admin.products.index') }}">Productos</a>
+                        @endif
+
+                        <a class="ds-nav-link" href="{{ route($role->dashboardRouteName()) }}">Mi panel</a>
                         <a class="ds-nav-link" href="{{ route('profile.edit') }}">Mi cuenta</a>
+                        <form method="POST" action="{{ route('logout') }}">@csrf<button class="ds-nav-link" type="submit">Salir</button></form>
                     @else
                         <a class="ds-nav-link hidden sm:inline-flex" href="{{ route('login') }}">Iniciar sesión</a>
                         <a class="ds-button ds-button-primary" href="{{ route('register') }}">Registrarse</a>
@@ -31,7 +52,9 @@
         </header>
 
         @isset($header)
-            <div class="ds-section-heading">{{ $header }}</div>
+            <div class="ds-section-heading">
+                <div class="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">{{ $header }}</div>
+            </div>
         @endisset
 
         <main class="flex-1">{{ $slot }}</main>

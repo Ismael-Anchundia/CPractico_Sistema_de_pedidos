@@ -9,6 +9,25 @@ Aplicación web local para gestionar pedidos a domicilio de un restaurante. Est�
 - Node.js y npm.
 - PostgreSQL local.
 
+## Ejecutar con Docker
+
+Con Docker Desktop instalado y en ejecución, abre PowerShell en la carpeta del proyecto y levanta el entorno:
+
+```powershell
+docker compose up --build -d
+docker compose logs -f app
+```
+
+La primera compilación puede tardar mientras descarga las imágenes e instala dependencias. Al arrancar, el contenedor espera a que PostgreSQL esté listo, genera una clave local persistente, ejecuta las migraciones y carga una sola vez las cuentas, el menú y los pedidos de demostración. Cuando los logs indiquen que Apache está iniciado, abre <http://localhost:8080>.
+
+No hace falta instalar PHP, Composer, Node.js ni PostgreSQL en la computadora anfitriona. El sitio queda en el puerto `8080` y PostgreSQL en `5433`, para evitar conflictos con instalaciones locales. Puedes cambiar esos puertos con `DOMISABOR_PORT` y `DOMISABOR_DB_PORT` en el archivo `.env`.
+
+Las cuentas de demostración son las mismas que aparecen más abajo. La base de datos y las imágenes subidas se conservan en volúmenes de Docker cuando detienes el proyecto con `docker compose down`. Para borrar también los datos locales y empezar de cero, usa `docker compose down --volumes`; esto elimina permanentemente la base y los archivos subidos.
+
+Para consultar los registros: `docker compose logs -f app`. Para abrir una consola Artisan: `docker compose exec app php artisan about`.
+
+Las imágenes estáticas del catálogo están en `public/images/menu`. Si agregas o reemplazas archivos, reconstruye la imagen y vuelve a ejecutar el seeder de productos para enlazarlos: `docker compose up --build -d` y luego `docker compose exec app php artisan db:seed --class=ProductSeeder --force`. Las fotos cargadas desde el panel administrativo se guardan por separado en el volumen persistente.
+
 ## Instalación local
 
 1. Clona el repositorio y entra en la carpeta del proyecto.
